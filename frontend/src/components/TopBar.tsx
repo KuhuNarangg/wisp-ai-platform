@@ -20,7 +20,7 @@ export default function TopBar({
     <header className="h-[60px] bg-white border-b border-wisp-border px-6 flex items-center justify-between sticky top-0 z-40 shadow-sm">
       {/* Left: Brand Logo & Breadcrumb */}
       <div className="flex items-center space-x-4">
-        <Link href="/" className="flex items-center space-x-2 group">
+        <Link href="/dashboard" className="flex items-center space-x-2 group">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#7C5CFF] to-[#9D85FF] flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105">
             <Sparkles className="w-4 h-4 fill-white" />
           </div>
@@ -34,7 +34,7 @@ export default function TopBar({
         <div className="flex items-center space-x-2 text-sm text-wisp-secondary font-medium">
           <span className="text-gray-400">#</span>
           <Link
-            href="/"
+            href="/dashboard"
             className="text-wisp-heading font-semibold max-w-[320px] sm:max-w-[450px] truncate hover:text-wisp-primary transition-colors"
           >
             {breadcrumbTitle}

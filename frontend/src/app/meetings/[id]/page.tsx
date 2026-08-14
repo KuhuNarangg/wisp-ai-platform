@@ -233,7 +233,7 @@ export default function MeetingDetailPage() {
     try {
       await deleteMeeting(meeting.id);
       toast.success("Meeting deleted");
-      router.push("/");
+      router.push("/dashboard");
     } catch {
       toast.error("Failed to delete meeting");
     }
@@ -262,7 +262,7 @@ export default function MeetingDetailPage() {
             Meeting Not Found
           </h2>
           <Link
-            href="/"
+            href="/dashboard"
             className="inline-flex items-center space-x-2 text-sm font-semibold text-wisp-primary hover:underline"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -309,7 +309,7 @@ export default function MeetingDetailPage() {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
             <Link
-              href="/"
+              href="/dashboard"
               className="p-1.5 rounded-lg text-wisp-secondary hover:text-wisp-heading hover:bg-gray-100 transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
