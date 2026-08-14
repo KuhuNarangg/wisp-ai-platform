@@ -33,9 +33,12 @@ export default function TopBar({
 
         <div className="flex items-center space-x-2 text-sm text-wisp-secondary font-medium">
           <span className="text-gray-400">#</span>
-          <span className="text-wisp-heading font-semibold max-w-[320px] sm:max-w-[450px] truncate">
+          <Link
+            href="/"
+            className="text-wisp-heading font-semibold max-w-[320px] sm:max-w-[450px] truncate hover:text-wisp-primary transition-colors"
+          >
             {breadcrumbTitle}
-          </span>
+          </Link>
 
           {isRecording && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-wisp-success border border-emerald-200 animate-pulse">
