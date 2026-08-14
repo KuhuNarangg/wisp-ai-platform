@@ -107,6 +107,38 @@ export default function MeetingDetailPage() {
     setFilteredSegments(matches);
   }, [transcriptSearch, meeting]);
 
+  // Helper to synthesize speech and audio feedback
+  const playSoundForSegment = (text?: string) => {
+    if (typeof window !== "undefined") {
+      // 1. Play audible tone
+      try {
+        const win = window as unknown as { webkitAudioContext?: typeof AudioContext };
+        const AudioCtx = window.AudioContext || win.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, ctx.currentTime);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.4);
+        }
+      } catch {}
+
+      // 2. Speak transcript text out loud
+      if (text && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 1.05;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+  };
+
   // Audio seeking logic
   const handleSeekToMs = (targetMs: number) => {
     setCurrentTimeMs(targetMs);
@@ -116,15 +148,22 @@ export default function MeetingDetailPage() {
         audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
       }
     }
-    // Scroll transcript segment into view
+
+    // Scroll transcript segment into view & speak line
     const matchingSeg = meeting?.transcript_segments.find(
       (s) => s.start_ms <= targetMs && s.end_ms >= targetMs
     );
-    if (matchingSeg && segmentRefs.current[matchingSeg.id]) {
-      segmentRefs.current[matchingSeg.id]?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-      });
+
+    if (matchingSeg) {
+      playSoundForSegment(`${matchingSeg.speaker_name || "Speaker"} says: ${matchingSeg.text}`);
+      if (segmentRefs.current[matchingSeg.id]) {
+        segmentRefs.current[matchingSeg.id]?.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      }
+    } else {
+      playSoundForSegment();
     }
   };
 
@@ -132,9 +171,18 @@ export default function MeetingDetailPage() {
     if (!audioRef.current) return;
     if (isPlaying) {
       audioRef.current.pause();
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
       setIsPlaying(false);
     } else {
       audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+      const matchingSeg = activeSegment || meeting?.transcript_segments[0];
+      if (matchingSeg) {
+        playSoundForSegment(`${matchingSeg.speaker_name || "Speaker"} says: ${matchingSeg.text}`);
+      } else {
+        playSoundForSegment();
+      }
     }
   };
 
