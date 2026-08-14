@@ -1,3 +1,4 @@
+import os
 import random
 from typing import List, Optional
 from fastapi import FastAPI, Depends, HTTPException, Query, status
@@ -13,9 +14,12 @@ models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Wisp API", version="1.0.0")
 
+cors_origins_env = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,*")
+origins = [o.strip() for o in cors_origins_env.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "*"],
+    allow_origins=origins if origins else ["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
