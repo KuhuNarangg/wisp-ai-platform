@@ -25,6 +25,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/")
+def root():
+    return {
+        "message": "Wisp AI Meeting Notes & Transcription API is running!",
+        "docs": "/docs",
+        "endpoints": {
+            "meetings": "/api/meetings",
+            "action_items": "/api/action-items"
+        }
+    }
+
 SPEAKER_COLORS = [
     "#7C5CFF", "#EC4899", "#10B981", "#F59E0B", "#3B82F6",
     "#8B5CF6", "#14B8A6", "#EF4444", "#6366F1", "#06B6D4"
