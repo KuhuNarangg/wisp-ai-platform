@@ -1,5 +1,3 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
-
 export interface Participant {
   id: number;
   name: string;
@@ -73,6 +71,19 @@ export interface MeetingDetail {
   action_items: ActionItem[];
 }
 
+export function getApiBase(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return "https://wisp-ai-platform.onrender.com/api";
+    }
+  }
+  return "http://localhost:8000/api";
+}
+
 export function formatMsToTime(ms: number): string {
   const totalSeconds = Math.floor(ms / 1000);
   const minutes = Math.floor(totalSeconds / 60);
@@ -93,14 +104,14 @@ export async function fetchMeetings(q?: string, sort: string = "recent"): Promis
   if (q) params.append("q", q);
   if (sort) params.append("sort", sort);
 
-  const url = `${API_BASE}/meetings?${params.toString()}`;
+  const url = `${getApiBase()}/meetings?${params.toString()}`;
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to fetch meetings");
   return res.json();
 }
 
 export async function fetchMeetingById(id: number): Promise<MeetingDetail> {
-  const res = await fetch(`${API_BASE}/meetings/${id}`, { cache: "no-store" });
+  const res = await fetch(`${getApiBase()}/meetings/${id}`, { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to fetch meeting detail");
   return res.json();
 }
@@ -112,7 +123,7 @@ export async function createMeeting(data: {
   raw_transcript?: string;
   overview_text?: string;
 }): Promise<MeetingDetail> {
-  const res = await fetch(`${API_BASE}/meetings`, {
+  const res = await fetch(`${getApiBase()}/meetings`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -125,7 +136,7 @@ export async function updateMeeting(
   id: number,
   data: { title?: string; date?: string; custom_notes?: string; overview_text?: string }
 ): Promise<MeetingDetail> {
-  const res = await fetch(`${API_BASE}/meetings/${id}`, {
+  const res = await fetch(`${getApiBase()}/meetings/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -135,14 +146,14 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/meetings/${id}`, {
+  const res = await fetch(`${getApiBase()}/meetings/${id}`, {
     method: "DELETE",
   });
   if (!res.ok) throw new Error("Failed to delete meeting");
 }
 
 export async function searchTranscriptSegments(meetingId: number, q: string): Promise<TranscriptSegment[]> {
-  const res = await fetch(`${API_BASE}/meetings/${meetingId}/transcript/search?q=${encodeURIComponent(q)}`, {
+  const res = await fetch(`${getApiBase()}/meetings/${meetingId}/transcript/search?q=${encodeURIComponent(q)}`, {
     cache: "no-store",
   });
   if (!res.ok) throw new Error("Failed to search transcript");
@@ -155,7 +166,7 @@ export async function createActionItem(data: {
   assignee_name?: string;
   timestamp_ms?: number;
 }): Promise<ActionItem> {
-  const res = await fetch(`${API_BASE}/action-items`, {
+  const res = await fetch(`${getApiBase()}/action-items`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -168,7 +179,7 @@ export async function updateActionItem(
   id: number,
   data: { is_complete?: boolean; text?: string; assignee_name?: string }
 ): Promise<ActionItem> {
-  const res = await fetch(`${API_BASE}/action-items/${id}`, {
+  const res = await fetch(`${getApiBase()}/action-items/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -178,7 +189,7 @@ export async function updateActionItem(
 }
 
 export async function deleteActionItem(id: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/action-items/${id}`, {
+  const res = await fetch(`${getApiBase()}/action-items/${id}`, {
     method: "DELETE",
   });
   if (!res.ok) throw new Error("Failed to delete action item");
