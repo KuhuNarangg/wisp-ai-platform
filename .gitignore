@@ -12,7 +12,6 @@ frontend/out/
 __pycache__/
 *.py[cod]
 *$py.class
-*.sqlite3
 
 # Environment variables & local configuration
 .env
